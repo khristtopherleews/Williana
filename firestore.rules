@@ -1,0 +1,90 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Regras para coleção de kits
+    match /kits/{kitId} {
+      // leitura pública para exibir no site
+      allow read: if true;
+
+      // criação/edição/remoção somente por usuários autenticados
+      allow create, update, delete: if isSignedIn() && isValidKit(request.resource.data);
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // Removido: claims de admin não implementadas.
+    // Caso admin seja necessário, implementar Custom Claims e restaurar verificação.
+    function isAdmin() {
+      return false;
+    }
+
+    // Validações básicas de tipos e campos esperados
+    function isValidKit(data) {
+      // Permite apenas campos conhecidos (incluindo novos campos: imageUrls, imagePaths, featured)
+      return data.keys().hasOnly(['title','description','price','imageUrl','imagePath','thumbUrl','thumbPath','imageUrls','imagePaths','category','createdAt','stock','featured'])
+        && data.title is string
+        && (!("description" in data) || data.description is string)
+        && data.price is number && data.price >= 0
+        && (!("imageUrl" in data) || data.imageUrl is string)
+        && (!("imagePath" in data) || data.imagePath is string)
+        && (!("thumbUrl" in data) || data.thumbUrl is string)
+        && (!("thumbPath" in data) || data.thumbPath is string)
+        && (!("imageUrls" in data) || data.imageUrls is list)
+        && (!("imagePaths" in data) || data.imagePaths is list)
+        && (!("category" in data) || data.category is string)
+        && (!("stock" in data) || (data.stock is number && data.stock >= 0))
+        && (!("featured" in data) || data.featured is bool);
+    }
+
+    // Configurações de aluguel
+    match /settings/rental {
+      allow read: if isSignedIn();
+      // Permitir escrita por usuários autenticados (sem admin claims)
+      allow write: if isSignedIn();
+    }
+
+    // Regras para coleção de aluguéis
+    match /rentals/{rentalId} {
+      // Leitura permitida apenas ao dono do documento
+      allow read: if isSignedIn() && (resource.data.ownerUid == request.auth.uid);
+      // Criação: deve atribuir ownerUid do usuário autenticado
+      allow create: if isSignedIn() && request.resource.data.ownerUid == request.auth.uid;
+      // Atualização/remoção: apenas dono
+      allow update, delete: if isSignedIn() && (resource.data.ownerUid == request.auth.uid);
+    }
+
+    // Regras para coleção de parceiros (indicações)
+    match /partners/{partnerId} {
+      // Leitura: apenas usuários autenticados
+      allow read: if isSignedIn();
+      // Escrita: apenas usuários autenticados (admin)
+      allow create, update, delete: if isSignedIn();
+    }
+
+    // Regras para coleção de indicações/comissões
+    match /referrals/{referralId} {
+      // Leitura: apenas usuários autenticados
+      allow read: if isSignedIn();
+      // Criação: permitir para sistema validar códigos
+      allow create: if true;
+      // Atualização: apenas usuários autenticados (admin)
+      allow update: if isSignedIn();
+      // Deleção: apenas usuários autenticados
+      allow delete: if isSignedIn();
+    }
+
+    // Regras para coleção de usuários
+    match /users/{userId} {
+      // Leitura: permitir que usuários autenticados leiam perfis (necessário para verificar admins)
+      allow read: if isSignedIn();
+      // Criação: usuário pode criar seu próprio perfil
+      allow create: if isSignedIn() && (request.auth.uid == userId);
+      // Atualização: usuário pode atualizar seu próprio perfil
+      allow update: if isSignedIn() && (request.auth.uid == userId);
+      // Deleção: não permitir deleção de perfis
+      allow delete: if false;
+    }
+  }
+}

@@ -1,0 +1,103 @@
+@import "tailwindcss";
+@source "../../index.html";
+@source "../**/*.{js,jsx,ts,tsx}";
+
+/* Globais para garantir esquema claro e fundo suave */
+:root { color-scheme: light; }
+body { background-color: #f8fafc; color: #0f172a; }
+
+/* Fallbacks de gradiente caso utilitários do Tailwind não carreguem */
+.gradient-navbar {
+  background-image: linear-gradient(to right, #7c3aed, #06b6d4, #f59e0b);
+  color: #ffffff;
+}
+.hero-gradient {
+  background-image: linear-gradient(135deg, #7c3aed, #06b6d4, #f59e0b);
+  color: #ffffff;
+}
+
+/* Fallbacks para contêiner raiz e layout flex */
+.app-root { background-color: #f8fafc; color: #0f172a; }
+.min-h-fallback { min-height: 100vh; display: flex; flex-direction: column; }
+
+/* Fallbacks de cores para componentes da Home */
+.cta-btn { color: #0f172a; }
+.card-leafy { background-color: rgba(34, 197, 94, 0.10); border-color: rgba(34, 197, 94, 0.30); }
+.card-sunshine { background-color: rgba(245, 158, 11, 0.10); border-color: rgba(245, 158, 11, 0.30); }
+.card-secondary { background-color: rgba(6, 182, 212, 0.10); border-color: rgba(6, 182, 212, 0.30); }
+.text-leafy { color: #22c55e; }
+.text-sunshine { color: #f59e0b; }
+.text-secondary { color: #06b6d4; }
+
+/* Fallback para botão flutuante do WhatsApp */
+.whatsapp-fab { background-color: #22c55e; color: #ffffff; }
+
+/* Fallbacks para callout e chips (badges) */
+.callout-gradient {
+  background-image: linear-gradient(90deg, rgba(6, 182, 212, 0.08), rgba(124, 58, 237, 0.08));
+}
+.chip {
+  font-size: 0.75rem; /* text-xs */
+  line-height: 1;
+  padding: 0.25rem 0.5rem; /* px-2 py-1 */
+  border-radius: 9999px; /* rounded-full */
+  border: 1px solid rgba(6, 182, 212, 0.30);
+  background-color: rgba(6, 182, 212, 0.10);
+  color: #06b6d4;
+  display: inline-block;
+}
+.chip-active {
+  border-color: rgba(124, 58, 237, 0.60);
+  background-color: rgba(124, 58, 237, 0.15);
+  color: #7c3aed;
+}
+.nav-hover-fallback:hover {
+  background-color: rgba(255, 255, 255, 0.20);
+}
+
+/* Botão de Login com alto contraste (força texto escuro) */
+.btn-login {
+  color: #0f172a !important; /* texto escuro */
+  background-color: #ffffff;
+  border: 1px solid rgba(6, 182, 212, 0.30);
+  box-shadow: 0 1px 1px rgba(0,0,0,0.05);
+}
+.btn-login:hover { background-color: rgba(255, 255, 255, 0.90); }
+.btn-login:focus { outline: none; box-shadow: 0 0 0 2px rgba(6, 182, 212, 0.50); }
+.btn-login:disabled {
+  background-color: #f1f5f9;
+  color: rgba(15, 23, 42, 0.65) !important;
+  border-color: #cbd5e1;
+  opacity: 1;
+  cursor: not-allowed;
+}
+
+/* Botão de upload com alto contraste */
+.btn-upload {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: #0f172a;
+  background-color: #ffffff;
+  border: 1px solid rgba(124, 58, 237, 0.35);
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.5rem;
+  box-shadow: 0 1px 1px rgba(0,0,0,0.05);
+}
+.btn-upload:hover { border-color: rgba(124, 58, 237, 0.60); }
+.btn-upload:focus { outline: none; box-shadow: 0 0 0 2px rgba(124, 58, 237, 0.50); }
+
+/* Área de arrastar e soltar (dropzone) */
+.dropzone {
+  border: 2px dashed rgba(6, 182, 212, 0.35);
+  background-color: rgba(6, 182, 212, 0.06);
+  border-radius: 0.75rem;
+  padding: 1rem;
+}
+.dropzone:hover { background-color: rgba(6, 182, 212, 0.10); }
+.dropzone.dragover { border-color: rgba(124, 58, 237, 0.60); background-color: rgba(124, 58, 237, 0.08); }
+
+.bg-primary { background-color: #7c3aed; }
+.bg-secondary { background-color: #06b6d4; }
+.text-primary { color: #7c3aed; }
+.text-white { color: #ffffff; }

@@ -1,0 +1,25 @@
+name: Deploy to VPS (manual)
+
+# Este workflow antigo que disparava no `push` foi convertido para acionar
+# somente manualmente (`workflow_dispatch`) para evitar deploys automáticos
+# que geravam custos. Se quiser executar manualmente, vá em Actions -> Deploy
+# to VPS (manual) -> Run workflow.
+on:
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy to VPS (manual)
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.HOST }}
+          username: ${{ secrets.USER }}
+          key: ${{ secrets.DEPLOY_KEY }}
+          port: 22
+          script: |
+            cd /root/wm-locacao || exit 0
+            git pull origin main || exit 0
+            npm install || true
+            systemctl restart wmlocacao || true

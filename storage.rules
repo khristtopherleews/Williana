@@ -1,0 +1,21 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Arquivos de kits (originais e miniaturas) sob kits/
+    match /kits/{path=**} {
+      allow read: if true; // imagens públicas para exibição
+      allow write: if request.auth != null && isValidImage();
+      allow delete: if request.auth != null; // usuários autenticados podem deletar
+    }
+
+    function isValidImage() {
+      // Restrições de tamanho (<= 3MB) e tipos permitidos apenas para upload
+      return request.resource != null
+        && request.resource.size <= 3 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*')
+        && (request.resource.contentType == 'image/jpeg'
+          || request.resource.contentType == 'image/png'
+          || request.resource.contentType == 'image/webp');
+    }
+  }
+}

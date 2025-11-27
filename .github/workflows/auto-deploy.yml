@@ -1,0 +1,40 @@
+name: Deploy to VPS (manual)
+
+# NOTE: Este workflow foi alterado para `workflow_dispatch` para evitar
+# execuções automáticas em pushes. O fluxo pretendido é manter o código no
+# GitHub e fazer o pull/atualização a partir da VPS (por custo). Para rodar
+# manualmente, use a aba "Actions" no GitHub e clique em "Run workflow".
+on:
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    name: Deploy to VPS
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Run remote deploy script on VPS via SSH
+        uses: appleboy/ssh-action@v0.1.7
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_PRIVATE_KEY }}
+          port: ${{ secrets.VPS_PORT || '22' }}
+          script: |
+            set -e
+            REPO_URL="https://github.com/${{ github.repository }}.git"
+            REPO_DIR="/var/www/wmlocacao_repo"
+            # Clone repo on VPS if missing
+            if [ ! -d "${REPO_DIR}/.git" ]; then
+              git clone "${REPO_URL}" "${REPO_DIR}"
+            fi
+            # Ensure the repo is up-to-date
+            cd "${REPO_DIR}"
+            git fetch --all --prune
+            git reset --hard origin/main
+            git clean -fd
+
+            # Run the update script (must exist in repo)
+            sudo bash "${REPO_DIR}/scripts/vps-update.sh"

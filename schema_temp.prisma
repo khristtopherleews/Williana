@@ -1,0 +1,82 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Kit {
+  id          String   @id @default(cuid())
+  title       String
+  description String?
+  price       Float
+  imageUrl    String?
+  imagePath   String?
+  category    String?
+  stock       Int      @default(0)
+  createdAt   DateTime @default(now())
+}
+
+model Rental {
+  id               String   @id @default(cuid())
+  tenantName       String
+  condoName        String?
+  aptNumber        String?
+  phone            String?
+  items            Json
+  deliveryDate     DateTime
+  returnDate       DateTime
+  days             Int
+  status           String   @default("active")
+  createdAt        DateTime @default(now())
+  ownerUid         String?
+  ownerEmail       String?
+  audit            Json?
+  partnerCode      String?
+  partnerName      String?
+  commissionValue  Float?
+}
+
+model User {
+  id           String   @id @default(cuid())
+  uid          String   @unique
+  email        String   @unique
+  displayName  String?
+  accountType  String   @default("cliente")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @default(now())
+  isActive     Boolean  @default(true)
+}
+
+model Partner {
+  id                 String   @id @default(cuid())
+  code               String   @unique
+  name               String
+  phone              String
+  email              String?
+  establishment      String
+  role               String?
+  totalReferrals     Int      @default(0)
+  completedReferrals Int      @default(0)
+  totalCommission    Float    @default(0)
+  pendingCommission  Float    @default(0)
+  paidCommission     Float    @default(0)
+  commissionRate     Float    @default(10)
+  isActive           Boolean  @default(true)
+  pixKey             String?
+  pixType            String?
+  createdAt          DateTime @default(now())
+  createdBy          String?
+  notes              String?
+}
+
+model Setting {
+  id               String   @id @default("rental")
+  chargeOnWeekends Boolean  @default(true)
+  holidays         String[]
+}
